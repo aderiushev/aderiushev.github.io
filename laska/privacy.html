@@ -36,7 +36,7 @@
     <!-- Privacy Policy Content -->
     <div class="legal-content">
         <h1>Privacy Policy</h1>
-        <p class="last-updated">Last Updated: April 2026</p>
+        <p class="last-updated">Last Updated: November 2026</p>
 
         <p>
             This Privacy Policy describes how Laska ("we", "our", or "us") collects, uses, and shares
@@ -67,11 +67,29 @@
             <li>Couple name and anniversary date (optional)</li>
         </ul>
 
-        <h3>1.3 Usage Analytics</h3>
+        <h3>1.3 Couple Quiz and AI Features</h3>
         <p>
-            We collect anonymized usage data to improve the app experience. This includes app interactions,
+            Laska Plus includes AI features: a daily personal task, AI campaigns, and campaign summaries.
+            To create them, Laska sends your and your partner's first names, your couple quiz answers, and the
+            text you type into these features (for example, a campaign wish) to Google Gemini, Google's AI service.
+            Google processes this data only to generate the content for you.
+        </p>
+        <p>
+            Nothing is sent to Google Gemini until you agree in the app. You can withdraw your consent at any time
+            in Settings → Privacy &amp; Security → AI personalization; the AI features then stop until you agree again.
+        </p>
+
+        <h3>1.4 Usage Analytics and Advertising Measurement</h3>
+        <p>
+            We collect usage data to improve the app experience. This includes app interactions,
             feature usage patterns, and performance metrics. We use PostHog for product analytics and
-            Sentry for error tracking and crash reporting.
+            Sentry for error tracking and crash reporting. We do not record your screen or sessions.
+        </p>
+        <p>
+            On iOS, if you allow tracking in the App Tracking Transparency prompt, the Meta (Facebook) SDK receives
+            your device's advertising identifier and app events, such as completing registration, so we can measure how
+            our ads on other apps and websites perform. If you don't allow tracking, and on Android, the Meta SDK does not
+            collect this data. Laska does not show ads.
         </p>
 
         <h2>2. How We Use Your Information</h2>
@@ -91,9 +109,13 @@
         <p>We use the following third-party services to operate the app:</p>
         <ul>
             <li><strong>Supabase</strong> — Authentication, database, and file storage</li>
-            <li><strong>PostHog</strong> — Product analytics (anonymized usage data)</li>
+            <li><strong>Google Gemini</strong> — AI features (only after you agree in the app; see 1.3)</li>
+            <li><strong>Apple App Store and Google Play</strong> — Payment for Laska Plus subscriptions</li>
+            <li><strong>RevenueCat</strong> — Subscription status management</li>
+            <li><strong>Meta (Facebook SDK)</strong> — Ad performance measurement on iOS, only if you allow tracking (see 1.4)</li>
+            <li><strong>PostHog</strong> — Product analytics</li>
             <li><strong>Sentry</strong> — Error tracking and crash reporting</li>
-            <li><strong>Yandex Pay</strong> — Payment processing for premium subscriptions</li>
+            <li><strong>Resend</strong> — Sending account emails, such as confirmation codes</li>
         </ul>
         <p>
             Each third-party service has its own privacy policy governing how it handles data.
@@ -209,7 +231,7 @@
                 <div class="footer-section">
                     <h4>Get the app</h4>
                     <ul>
-                        <li><a href="https://apps.apple.com/us/app/laska-tasks-for-couples/id6761815070" target="_blank" rel="noopener noreferrer">App Store</a></li>
+                        <li><a href="https://apps.apple.com/app/id6823243728" target="_blank" rel="noopener noreferrer">App Store</a></li>
                         <li><a href="https://play.google.com/store/apps/details?id=com.aderiushev.lovepoints" target="_blank" rel="noopener noreferrer">Google Play</a></li>
                         <li><a href="mailto:derushev.aleksei@gmail.com">Contact</a></li>
                     </ul>

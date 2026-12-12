@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free tennis scoring for Garmin watches. One swipe per point, with the server, the serving side and the current game on one screen.">
+    <meta name="author" content="Aleksei Deriushev">
+    <title>RallyTick Tennis: match score on your Garmin watch</title>
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="court">
+    <header class="top">
+        <a href="index.html" class="logo"><img src="assets/icon.png" alt="">RallyTick Tennis</a>
+        <nav>
+            <a href="/">Main site</a>
+            <a href="support.html">Support</a>
+            <a href="privacy.html">Privacy</a>
+        </nav>
+    </header>
+
+    <main>
+    <section class="area hero">
+        <div>
+            <h1>One swipe, one point.</h1>
+            <p>RallyTick Tennis keeps the score of your match on a Garmin watch. Swipe down when you win the point, up when your opponent does.</p>
+            <p class="soon">Free. Coming soon to the Connect IQ Store.</p>
+        </div>
+        <div class="watch">
+            <svg class="face" viewBox="0 0 280 280" aria-hidden="true">
+                <clipPath id="round"><circle cx="140" cy="140" r="140"/></clipPath>
+                <image href="assets/court.png" width="280" height="280" clip-path="url(#round)"/>
+                <text class="small opp" id="hint" x="140" y="22"></text>
+                <text class="small opp" x="69" y="70">OPP</text>
+                <text class="big opp" id="theirs" x="140" y="72"></text>
+                <path d="M211 61 203 75h16Z" fill="#fff" stroke="#000" stroke-width="4" paint-order="stroke"/>
+                <text class="small you" x="69" y="170">YOU</text>
+                <text class="big you" id="yours" x="140" y="172"></text>
+                <path d="M211 179 203 165h16Z" fill="#ff0" stroke="#000" stroke-width="4" paint-order="stroke"/>
+                <g id="balls" fill="#ff0" stroke="#000" stroke-width="2" paint-order="stroke"></g>
+                <text class="mid" x="140" y="222"><tspan class="done" id="sets"></tspan><tspan class="opp" id="games"></tspan></text>
+                <text class="small you" id="serve" x="140" y="246"></text>
+                <circle id="ball" r="8" fill="#ff0" stroke="#000" stroke-width="4" paint-order="stroke"/>
+            </svg>
+            <div class="keys">
+                <button type="button" id="up">Opponent’s point</button>
+                <button type="button" id="down" class="mine">Your point</button>
+                <button type="button" id="undo">Undo</button>
+            </div>
+            <p class="hidden" id="status" role="status"></p>
+        </div>
+    </section>
+
+    <div class="net" aria-hidden="true"></div>
+
+    <section class="area">
+        <h2>Everything you forget between points</h2>
+        <dl class="reads">
+            <div><dt>The score</dt><dd>Large digits, yellow for you and white for your opponent. You are always below the net.</dd></div>
+            <div><dt>Where to stand</dt><dd>The bottom line says it in words: serve right, return left. The big ball shows who serves.</dd></div>
+            <div><dt>The game so far</dt><dd>One small ball per point along the net, on the side of the player who won it.</dd></div>
+            <div><dt>Sets and games</dt><dd>Finished sets in sand, the current one in white.</dd></div>
+        </dl>
+    </section>
+
+    <section class="area boxes">
+        <div>
+            <h2>The match it keeps</h2>
+            <ul>
+                <li>Singles, two sets, with advantage at 40-40</li>
+                <li>Tiebreak to 7 at 6-6</li>
+                <li>At one set each, a super tiebreak to 10 replaces the third set</li>
+                <li>Saved after every point, so you can close the app and continue later</li>
+                <li>Undo any point, even one that ended a set or the match</li>
+            </ul>
+        </div>
+        <div>
+            <h2>What it does not do</h2>
+            <ul>
+                <li>It does not record an activity, heart rate or calories, and sends nothing to Garmin Connect</li>
+                <li>It keeps only the latest match</li>
+                <li>A full third set, no-ad games and doubles are not available yet</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="area">
+        <h2>From deuce to the last tiebreak</h2>
+        <div class="shots">
+            <figure><img src="assets/ad.png" width="280" height="280" alt="Watch screen: opponent has the advantage, 6-4 and 2-1, return left"><figcaption>Advantage, after a long deuce</figcaption></figure>
+            <figure><img src="assets/super.png" width="280" height="280" alt="Watch screen: super tiebreak, opponent 9, you 8"><figcaption>The super tiebreak at one set each</figcaption></figure>
+            <figure><img src="assets/result.png" width="280" height="280" alt="Watch screen: you won 6-4, 4-6, 10-7"><figcaption>The result stays on the watch</figcaption></figure>
+        </div>
+    </section>
+
+    <section class="area">
+        <h2>Four watches, four languages</h2>
+        <p>Works on Enduro 3, Enduro 4, fēnix 8 Solar 51 mm (also tactix 8 Solar 51 mm) and fēnix 9 Pro Solar 51 mm. No phone, account or permissions are needed during the match.</p>
+        <p>English, Spanish and Russian follow the language of your watch. Catalan can be chosen on the first screen.</p>
+    </section>
+    </main>
+
+
+    <footer class="foot">
+        <span>&copy; 2026 Aleksei Deriushev</span>
+        <span>An independent app, not made or endorsed by Garmin.</span>
+    </footer>
+</div>
+<script>
+// The same rules as the app, replayed from the list of points: 0 is you, 1 is the opponent.
+function replay(log) {
+    const m = { points: [0, 0], games: [0, 0], sets: [], won: [0, 0], server: 0, kind: 'game', rally: [], winner: null };
+    for (const p of log) {
+        if (m.winner !== null) break;
+        m.points[p]++;
+        m.rally.push(p);
+        const target = { game: 4, tiebreak: 7, super: 10 }[m.kind];
+        if (m.points[p] < target || m.points[p] - m.points[1 - p] < 2) continue;
+        if (m.kind === 'super') {
+            m.sets.push(m.points);
+            m.winner = p;
+        } else {
+            m.games[p]++;
+            m.server = 1 - m.server;
+            if (m.kind === 'tiebreak' || (m.games[p] >= 6 && m.games[p] - m.games[1 - p] >= 2)) {
+                m.sets.push(m.games);
+                m.games = [0, 0];
+                m.won[p]++;
+                if (m.won[p] === 2) m.winner = p;
+                m.kind = m.won[0] === 1 && m.won[1] === 1 ? 'super' : 'game';
+            } else if (m.games[0] === 6 && m.games[1] === 6) {
+                m.kind = 'tiebreak';
+            }
+        }
+        m.points = [0, 0];
+        m.rally = [];
+    }
+    return m;
+}
+
+function label(m, p) {
+    if (m.kind !== 'game') return String(m.points[p]);
+    const [a, b] = [m.points[p], m.points[1 - p]];
+    if (a >= 3 && b >= 3) return a > b ? 'AD' : '40';
+    return ['0', '15', '30', '40'][a];
+}
+
+// Opens at 6-4, 3-1, 30-30.
+const game = p => [p, p, p, p];
+let log = [0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0].flatMap(game).concat([1, 0, 0, 1]);
+const opening = log.length;
+const el = id => document.getElementById(id);
+
+function show() {
+    const m = replay(log);
+    const total = m.points[0] + m.points[1];
+    const over = m.winner !== null;
+    // In a tiebreak the first server serves once, then the players change every two points.
+    const server = m.kind === 'game' ? m.server : (m.server + Math.floor((total + 1) / 2)) % 2;
+    const right = total % 2 === 0;
+    const serve = (server === 0 ? 'SERVE ' : 'RETURN ') + (right ? 'RIGHT' : 'LEFT');
+    const yours = over ? '' : label(m, 0), theirs = over ? '' : label(m, 1);
+    el('yours').textContent = yours;
+    el('theirs').textContent = theirs;
+    el('hint').textContent = { game: 'BACK: undo', tiebreak: 'TIEBREAK', super: 'FIRST TO 10' }[m.kind];
+    const live = !over && m.kind !== 'super';
+    const sets = m.sets.map(s => s.join('-')).join('\u2002');
+    el('sets').textContent = sets;
+    el('sets').setAttribute('class', live ? 'done' : 'opp');
+    el('games').textContent = live ? (sets ? '\u2002' : '') + m.games.join('-') : '';
+    el('serve').textContent = over ? (m.winner === 0 ? 'YOU WON' : 'OPPONENT WON') : serve;
+    el('balls').innerHTML = over ? '' : m.rally.slice(-13).map((p, i) =>
+        `<circle cx="${56 + i * 14}" cy="${p === 0 ? 133 : 107}" r="5"/>`).join('');
+    const near = server === 0, side = near ? 90 : 67;
+    el('ball').setAttribute('cx', near === right ? 140 + side : 140 - side);
+    el('ball').setAttribute('cy', near ? 222 : 29);
+    el('ball').style.display = over ? 'none' : '';
+    el('up').disabled = el('down').disabled = over;
+    el('undo').disabled = log.length === 0;
+    if (log.length !== opening) {
+        el('status').textContent = over ? `${el('serve').textContent}: ${sets}` : `You ${yours}, opponent ${theirs}. ${serve}.`;
+    }
+}
+
+el('up').onclick = () => { log.push(1); show(); };
+el('down').onclick = () => { log.push(0); show(); };
+el('undo').onclick = () => { log.pop(); show(); };
+show();
+</script>
+</body>
+</html>

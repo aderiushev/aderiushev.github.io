@@ -1,0 +1,151 @@
+/* RallyTick landing: the page is a clay court seen from above. White lines are the court's lines,
+   the net crosses it once, and yellow marks only what is yours, as on the watch. */
+
+@font-face { font-family: "Roboto Condensed"; font-weight: 400 900; font-display: swap; src: url(assets/latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: "Roboto Condensed"; font-weight: 400 900; font-display: swap; src: url(assets/latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA; }
+@font-face { font-family: "Roboto Condensed"; font-weight: 400 900; font-display: swap; src: url(assets/cyrillic.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+2116; }
+
+:root {
+  --court: #b24922;
+  --outside: #8f3716;
+  --line: #ffffff;
+  --ball: #f2f230;
+  --ink: #2b1006;
+  --gutter: clamp(1.25rem, 5vw, 3.5rem);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: "Roboto Condensed", "Arial Narrow", sans-serif;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  color: var(--line);
+  background: var(--outside);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-underline-offset: 0.2em; }
+a:hover { color: var(--ball); }
+:focus-visible { outline: 3px solid var(--ball); outline-offset: 3px; }
+
+/* The court: sidelines run down the whole page. */
+.court {
+  max-width: 66rem;
+  margin: 0 auto;
+  background: var(--court);
+  border: solid var(--line);
+  border-width: 0 6px;
+}
+
+.top, .area, .foot { padding-inline: var(--gutter); }
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding-block: 1.25rem;
+}
+.logo { display: flex; align-items: center; gap: 0.75rem; font-weight: 800; font-size: 1.5rem; text-decoration: none; }
+.logo img { width: 44px; height: 44px; border-radius: 10px; }
+.top nav { display: flex; gap: 1.5rem; }
+
+h1, h2, h3 { line-height: 1.05; text-wrap: balance; }
+h1 { font-size: clamp(3.25rem, 9vw, 6.25rem); font-weight: 900; letter-spacing: -0.02em; line-height: 0.92; }
+h2 { font-size: clamp(2rem, 4.5vw, 2.75rem); font-weight: 800; letter-spacing: -0.01em; }
+h3 { font-size: 1.4rem; font-weight: 700; }
+p, li, dd { max-width: 36rem; }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 25rem);
+  gap: 3rem;
+  align-items: center;
+  padding-block: 2.5rem 4rem;
+}
+.hero p { margin-top: 1.5rem; font-size: 1.4rem; line-height: 1.4; }
+.hero .soon { font-size: 1.15rem; }
+
+/* The watch */
+.watch { display: grid; gap: 1.25rem; justify-items: center; }
+.face { width: min(100%, 23rem); border-radius: 50%; border: 18px solid var(--ink); background: var(--ink); display: block; }
+.face text { font-family: inherit; font-weight: 700; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: #000; stroke-width: 4px; stroke-linejoin: round; }
+.face .big { font-size: 74px; font-weight: 800; stroke-width: 5px; }
+.face .mid { font-size: 25px; }
+.face .small { font-size: 18px; }
+.face .you { fill: #ff0; }
+.face .opp { fill: #fff; }
+.face .done { fill: #fa5; }
+.face image { image-rendering: pixelated; }
+
+.keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.keys button { font: inherit; font-weight: 700; font-size: 1.1rem; padding: 0.55rem 1.1rem; border: 3px solid var(--line); border-radius: 999px; background: none; color: var(--line); cursor: pointer; }
+.keys button:hover:not(:disabled) { background: var(--line); color: var(--ink); }
+.keys .mine { background: var(--ball); border-color: var(--ball); color: var(--ink); }
+.keys button:disabled { opacity: 0.45; cursor: default; }
+
+/* The net: white tape, dark mesh, strap in the middle, posts outside the sidelines. */
+.net {
+  position: relative;
+  height: 46px;
+  margin-inline: -22px;
+  border-top: 9px solid var(--line);
+  background:
+    linear-gradient(var(--line), var(--line)) center / 8px 100% no-repeat,
+    repeating-linear-gradient(90deg, #0008 0 2px, transparent 2px 10px),
+    repeating-linear-gradient(0deg, #0008 0 2px, transparent 2px 10px),
+    #2b100699;
+}
+.net::before, .net::after { content: ""; position: absolute; top: -17px; bottom: -8px; width: 8px; background: var(--ink); }
+.net::before { left: 0; }
+.net::after { right: 0; }
+
+.area { padding-block: 3.5rem; }
+.area + .area, .foot { border-top: 6px solid var(--line); }
+.area > h2 + * { margin-top: 1.75rem; }
+.area p + p { margin-top: 1rem; }
+
+.reads { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.75rem 3rem; }
+.reads dt { font-weight: 800; font-size: 1.4rem; }
+
+/* Two halves of the service box, with the center line between them. */
+.boxes { display: grid; grid-template-columns: 1fr 1fr; padding: 0; }
+.boxes > div { padding: 3.5rem var(--gutter); }
+.boxes > div + div { border-left: 6px solid var(--line); }
+ul { list-style: none; }
+.boxes ul { margin-top: 1.5rem; }
+li + li { margin-top: 0.7rem; }
+
+.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.shots img { display: block; width: 100%; max-width: 280px; margin: 0 auto 0.9rem; border-radius: 50%; border: 10px solid var(--ink); background: #000; }
+.shots figcaption { text-align: center; line-height: 1.35; }
+
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding-block: 1.5rem; font-size: 1.05rem; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+
+/* Support and privacy */
+.text h1 { font-size: clamp(2.75rem, 7vw, 4.25rem); }
+.text h1 + p { margin-top: 1rem; }
+.text h3 { margin-top: 2.25rem; }
+.text h3 + p { margin-top: 0.5rem; }
+.text ul { margin-top: 1.5rem; }
+.text li { padding-left: 1.4rem; position: relative; }
+.text li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--ball); }
+.text ul + p { margin-top: 1.5rem; }
+
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 52rem) {
+  .court { margin-inline: 12px; }
+  .net { margin-inline: -16px; }
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-block: 1.5rem 3rem; }
+  .boxes { grid-template-columns: minmax(0, 1fr); }
+  .boxes > div { padding-block: 2.75rem; }
+  .boxes > div + div { border-left: 0; border-top: 6px solid var(--line); }
+}
+@media (max-width: 36rem) {
+  body { font-size: 1.15rem; }
+  .shots { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; }
+}

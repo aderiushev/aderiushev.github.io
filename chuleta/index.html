@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A free Garmin watch face that teaches everyday Spanish from Spain: a new phrase every hour that fits the moment. Hold it to see it in English.">
+<meta name="author" content="Aleksei Deriushev">
+<title>Chuleta: a Spanish phrase on your Garmin watch face</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a href="index.html" class="logo"><img src="assets/icon.png" alt="">Chuleta</a>
+    <nav>
+      <a href="/">Main site</a>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Spanish on your wrist, <span class="say">one phrase</span> an hour.</h1>
+        <p>Chuleta is a watch face for Garmin watches. Every hour it shows an everyday phrase in Spain’s Spanish that fits the moment, a step above beginner level. Hold the card to see it in English.</p>
+        <p><em>Chuleta</em> is Spanish slang for a cheat sheet.</p>
+        <p class="soon card">Free. Coming soon to the Connect IQ Store.</p>
+      </div>
+      <div class="watch">
+        <button type="button" id="flip" aria-label="Watch face. Press and hold to see the phrase in English.">
+          <img id="face" src="assets/sunny-morning.png" width="560" height="560"
+               alt="The watch face at 9:05 with the phrase: Hoy he dormido de maravilla.">
+        </button>
+        <p class="hint" id="hint">Press and hold the watch, as on your wrist.</p>
+      </div>
+    </section>
+
+    <section class="area">
+      <h2>A phrase for the moment</h2>
+      <p>Right after a run, before sunset, in the rain, after a good or a bad night, in the cold or the heat, at the time of day, or on a Monday, a Friday or at the weekend. Once a day, at a different hour, it is an idiom.</p>
+      <ul class="moments">
+        <li class="card">after a run</li>
+        <li class="card">before sunset</li>
+        <li class="card">rain and snow</li>
+        <li class="card">a good night</li>
+        <li class="card">a bad night</li>
+        <li class="card">cold</li>
+        <li class="card">heat</li>
+        <li class="card">morning</li>
+        <li class="card">evening</li>
+        <li class="card">weekend</li>
+      </ul>
+      <p>The phrase never changes while you are reading it: a new one waits until the watch goes back to sleep.</p>
+    </section>
+
+    <section class="area">
+      <h2>What it looks like</h2>
+      <div class="shots">
+        <figure class="card"><img src="assets/idiom.png" width="560" height="560" alt="The face with an idiom: Más vale tarde que nunca."><figcaption>The day’s idiom</figcaption></figure>
+        <figure class="card"><img src="assets/evening.png" width="560" height="560" alt="The face in the afternoon with the sunset time and the phrase: Ya está atardeciendo."><figcaption>Before sunset</figcaption></figure>
+        <figure class="card"><img src="assets/stormy-night.png" width="560" height="560" alt="The face at night in red and black with the phrase: Llévate el paraguas, que está lloviendo."><figcaption>At night, in red</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="area">
+      <div class="list card">
+        <h2>Also on the face</h2>
+        <ul>
+          <li>Weekday, day and month, in your watch’s language</li>
+          <li>The time, 12 or 24 hours as set on your watch</li>
+          <li>Heart rate and the weather now</li>
+          <li>Last night’s sleep score until noon, then today’s sunset time</li>
+          <li>Battery in days, and the solar charge while the sun charges it</li>
+          <li>A 24-hour ring of daylight: what is left of the day, golden hour, night, and a dot for now</li>
+          <li>Hold the date, heart rate, weather, sleep score, sunset or battery to open its Garmin screen</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="area text">
+      <h2>Works on</h2>
+      <p>Enduro 3, Enduro 4, fēnix 8 Solar 51 mm (also tactix 8 Solar 51 mm) and fēnix 9 Pro Solar 51 mm.</p>
+      <p>No settings, no account, no ads. Nothing leaves the watch. <a href="support.html">Questions and ideas</a>.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>&copy; 2026 Aleksei Deriushev</span>
+    <span>An independent app, not made or endorsed by Garmin.</span>
+  </footer>
+</div>
+
+<script>
+  // Hold the watch for half a second to turn the phrase over, as on the watch. Enter and Space do it too.
+  const button = document.getElementById("flip");
+  const face = document.getElementById("face");
+  const sides = [
+    { src: "assets/sunny-morning.png", alt: "The watch face at 9:05 with the phrase: Hoy he dormido de maravilla." },
+    { src: "assets/english-side.png", alt: "The same face turned to English: I slept really well last night." },
+  ];
+  let side = 0;
+  let timer = null;
+  const flip = () => {
+    side = 1 - side;
+    face.src = sides[side].src;
+    face.alt = sides[side].alt;
+  };
+  const cancel = () => { clearTimeout(timer); timer = null; };
+  button.addEventListener("pointerdown", () => { cancel(); timer = setTimeout(flip, 500); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach((name) => button.addEventListener(name, cancel));
+  button.addEventListener("contextmenu", (event) => event.preventDefault());
+  button.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") { event.preventDefault(); flip(); }
+  });
+  new Image().src = sides[1].src;
+</script>
+</body>
+</html>

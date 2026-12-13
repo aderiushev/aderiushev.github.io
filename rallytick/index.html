@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Free tennis scoring for Garmin watches. One swipe per point, with the server, the serving side and the current game on one screen.">
+    <meta name="description" content="Free tennis scoring for Garmin watches. One swipe per point, with the server, the serving side, the current game, your heart rate and the match time on one screen.">
     <meta name="author" content="Aleksei Deriushev">
     <title>RallyTick Tennis: match score on your Garmin watch</title>
     <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -32,6 +32,13 @@
                 <clipPath id="round"><circle cx="140" cy="140" r="140"/></clipPath>
                 <image href="assets/court.png" width="280" height="280" clip-path="url(#round)"/>
                 <text class="small opp" id="hint" x="140" y="22"></text>
+                <g id="status">
+                    <path d="M87 20a3.5 3.5 0 0 1 7-1 3.5 3.5 0 0 1 7 1c0 4-7 8-7 8s-7-4-7-8Z" fill="#f00" stroke="#000" stroke-width="3" paint-order="stroke"/>
+                    <text class="small opp" id="rate" x="122" y="22">128</text>
+                    <g fill="none" stroke="#000" stroke-width="5"><circle cx="153" cy="23" r="6"/><path d="M153 13v4"/></g>
+                    <g fill="none" stroke="#fff" stroke-width="2"><circle cx="153" cy="23" r="6"/><path d="M153 13v4M153 23v-4M153 23h3"/></g>
+                    <text class="small opp" id="played" x="180" y="22"></text>
+                </g>
                 <text class="small opp" x="69" y="70">OPP</text>
                 <text class="big opp" id="theirs" x="140" y="72"></text>
                 <path d="M211 61 203 75h16Z" fill="#fff" stroke="#000" stroke-width="4" paint-order="stroke"/>
@@ -39,8 +46,9 @@
                 <text class="big you" id="yours" x="140" y="172"></text>
                 <path d="M211 179 203 165h16Z" fill="#ff0" stroke="#000" stroke-width="4" paint-order="stroke"/>
                 <g id="balls" fill="#ff0" stroke="#000" stroke-width="2" paint-order="stroke"></g>
-                <text class="mid" x="140" y="222"><tspan class="done" id="sets"></tspan><tspan class="opp" id="games"></tspan></text>
-                <text class="small you" id="serve" x="140" y="246"></text>
+                <text class="mid" x="140" y="219"><tspan class="done" id="sets"></tspan><tspan class="opp" id="games"></tspan></text>
+                <text class="small you" id="serve" x="140" y="242"></text>
+                <text class="small opp" id="clock" x="140" y="262"></text>
                 <circle id="ball" r="8" fill="#ff0" stroke="#000" stroke-width="4" paint-order="stroke"/>
             </svg>
             <div class="keys">
@@ -61,6 +69,7 @@
             <div><dt>Where to stand</dt><dd>The bottom line says it in words: serve right, return left. The big ball shows who serves.</dd></div>
             <div><dt>The game so far</dt><dd>One small ball per point along the net, on the side of the player who won it.</dd></div>
             <div><dt>Sets and games</dt><dd>Finished sets in sand, the current one in white.</dd></div>
+            <div><dt>Heart rate and time</dt><dd>Your heart rate and the match time at the top, the time of day at the bottom.</dd></div>
         </dl>
     </section>
 
@@ -78,7 +87,7 @@
         <div>
             <h2>What it does not do</h2>
             <ul>
-                <li>It does not record an activity, heart rate or calories, and sends nothing to Garmin Connect</li>
+                <li>It does not record an activity, and sends nothing to Garmin Connect. Heart rate is shown, not saved</li>
                 <li>It keeps only the latest match</li>
                 <li>A full third set, no-ad games and doubles are not available yet</li>
             </ul>
@@ -95,9 +104,9 @@
     </section>
 
     <section class="area">
-        <h2>Four watches, four languages</h2>
-        <p>Works on Enduro 3, Enduro 4, fēnix 8 Solar 51 mm (also tactix 8 Solar 51 mm) and fēnix 9 Pro Solar 51 mm. No phone, account or permissions are needed during the match.</p>
-        <p>English, Spanish and Russian follow the language of your watch. Catalan can be chosen on the first screen.</p>
+        <h2>Four watches, three languages</h2>
+        <p>Works on Enduro 3, Enduro 4, fēnix 8 Solar 51 mm (also tactix 8 Solar 51 mm) and fēnix 9 Pro Solar 51 mm. No phone or account is needed during the match. The app asks to use the watch’s sensors, only to show your heart rate.</p>
+        <p>English, Spanish and Russian follow the language of your watch.</p>
     </section>
     </main>
 
@@ -163,7 +172,13 @@ function show() {
     const yours = over ? '' : label(m, 0), theirs = over ? '' : label(m, 1);
     el('yours').textContent = yours;
     el('theirs').textContent = theirs;
-    el('hint').textContent = { game: 'BACK: undo', tiebreak: 'TIEBREAK', super: 'FIRST TO 10' }[m.kind];
+    // A hint takes the top line for one point: after the first point of the match, and when a tiebreak starts.
+    const hint = log.length === 1 ? 'BACK: undo' : m.kind !== 'game' && total === 0 ? { tiebreak: 'TIEBREAK', super: 'FIRST TO 10' }[m.kind] : '';
+    el('hint').textContent = hint;
+    el('status').style.display = hint ? 'none' : '';
+    // About 45 seconds a point, like a club match.
+    const minutes = Math.floor(log.length * 3 / 4);
+    el('played').textContent = `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
     const live = !over && m.kind !== 'super';
     const sets = m.sets.map(s => s.join('-')).join('\u2002');
     el('sets').textContent = sets;
@@ -186,6 +201,13 @@ function show() {
 el('up').onclick = () => { log.push(1); show(); };
 el('down').onclick = () => { log.push(0); show(); };
 el('undo').onclick = () => { log.pop(); show(); };
+// The visitor's own time of day, as the watch would show it.
+function tick() {
+    const now = new Date();
+    el('clock').textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+}
+tick();
+setInterval(tick, 10000);
 show();
 </script>
 </body>

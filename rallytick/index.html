@@ -173,9 +173,9 @@ function show() {
     el('yours').textContent = yours;
     el('theirs').textContent = theirs;
     // A hint takes the top line for one point: after the first point of the match, and when a tiebreak starts.
-    const hint = log.length === 1 ? 'BACK: undo' : m.kind !== 'game' && total === 0 ? { tiebreak: 'TIEBREAK', super: 'FIRST TO 10' }[m.kind] : '';
+    const hint = over ? '' : log.length === 1 ? 'BACK: undo' : m.kind !== 'game' && total === 0 ? { tiebreak: 'TIEBREAK', super: 'FIRST TO 10' }[m.kind] : '';
     el('hint').textContent = hint;
-    el('status').style.display = hint ? 'none' : '';
+    el('status').style.display = hint || over ? 'none' : '';
     // About 45 seconds a point, like a club match.
     const minutes = Math.floor(log.length * 3 / 4);
     el('played').textContent = `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
